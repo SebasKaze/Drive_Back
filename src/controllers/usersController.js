@@ -2,6 +2,57 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import pool from "../config/db.js";
 
+
+export const loginUser = async (req, res) => {
+  const { correo, password } = req.body;
+
+  try {
+    // Verificar si el usuario existe
+    const userResult = await pool.query(
+      'SELECT * FROM usuario WHERE correo = $1',
+      [correo]
+    );
+
+    if (userResult.rows.length === 0) {
+      return res.status(401).json({ 
+        success: false, 
+        message: 'Usuario o contraseña incorrectos' 
+      });
+    }
+
+    const user = userResult.rows[0];
+
+    // Verificar la contraseña
+    const isPasswordValid = await bcrypt.compare(password, user.password_hash);
+
+    if (!isPasswordValid) {
+      return res.status(401).json({ 
+        success: false, 
+        message: 'Usuario o contraseña incorrectos' 
+      });
+    }
+
+    // Login exitoso
+    res.json({
+      success: true,
+      message: 'Login exitoso',
+      user: {
+        id: user.id,
+        username: user.username,
+        email: user.email
+      }
+    });
+
+  } catch (error) {
+    console.error('Error en login:', error);
+    res.status(500).json({ 
+      success: false, 
+      message: 'Error interno del servidor' 
+    });
+  }
+};
+
+
 export async function registerUser(req, res) {
   const { name, email, password } = req.body;
   try {
@@ -29,3 +80,5 @@ export async function loginUser(req, res) {
     res.status(500).json({ error: err.message });
   }
 }
+
+

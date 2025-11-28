@@ -1,13 +1,17 @@
 
 import cors from "cors";
 import dotenv from "dotenv";
+
+//Rutas
 import userRoutes from "./routes/users.js";
 import fileRoutes from "./routes/cuenta.routes.js";
 
 
 
+dotenv.config();
 
 
+//Middlewares
 const app = express();
 app.use(cors());
 app.use(express.json());
@@ -21,6 +25,7 @@ app.get("/", (req, res) => {
 
 app.use("/api/users", userRoutes);
 app.use("/api/files", fileRoutes);
+
 
 
 
